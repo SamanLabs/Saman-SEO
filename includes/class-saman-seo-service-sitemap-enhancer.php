@@ -1116,7 +1116,10 @@ class Sitemap_Enhancer {
 		$this->allow_core_sitemaps = true;
 		$server                    = wp_sitemaps_get_server();
 
-		if ( $server && empty( $server->registry->get_providers() ) && method_exists( $server, 'register_sitemaps' ) ) {
+		// Core skips its own providers while sitemaps are disabled, but a theme or
+		// another plugin may already have registered one, so the registry is not a
+		// reliable "empty" signal: look for the posts provider itself.
+		if ( $server && ! $server->registry->get_provider( 'posts' ) && method_exists( $server, 'register_sitemaps' ) ) {
 			$server->register_sitemaps();
 		}
 
